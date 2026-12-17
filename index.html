@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Beban Kerja SDM — Metode Full Time Equivalent (FTE)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <span class="badge">BEDAH JURNAL MSDM · GRAFTING VOL. 14 NO. 2 (2024)</span>
+        <h1>Web Kalkulator Beban Kerja &amp; Kebutuhan SDM (FTE)</h1>
+        <p class="subtitle">Implementasi Metode <strong>Full Time Equivalent (FTE)</strong> &amp; Standar BKN (2010)</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnResetJurnal" class="btn btn-secondary" type="button">Preset: Cetak Crispy (3 Staf)</button>
+        <button id="btnPresetProcessing" class="btn btn-teal" type="button">Preset: Processing (4 Staf)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- Panel Input -->
+    <section class="card input-panel">
+      <div class="card-header">
+        <h2>1. Input Parameter Kerja &amp; Beban Tugas</h2>
+        <p>Masukkan hari kerja, kelonggaran, dan durasi kerja harian karyawan per divisi.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="divisionName">Nama Divisi / Unit Kerja</label>
+        <input type="text" id="divisionName" value="Divisi Cetak Crispy" />
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="calendarDays">Hari Kalender / Tahun</label>
+          <input type="number" id="calendarDays" min="1" max="366" value="365" />
+        </div>
+        <div class="form-group">
+          <label for="holidayDays">Total Libur &amp; Cuti (hari)</label>
+          <input type="number" id="holidayDays" min="0" max="364" value="73" />
+          <small>Akhir pekan + libur nasional</small>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="hoursPerDay">Jam Kerja / Hari (jam)</label>
+          <input type="number" id="hoursPerDay" min="1" max="24" step="0.5" value="8" />
+        </div>
+        <div class="form-group">
+          <label for="allowancePct">Kelonggaran / Allowance (%)</label>
+          <input type="number" id="allowancePct" min="0" max="80" step="1" value="21" />
+          <small>Standar kelonggaran alami pekerja</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Durasi Kerja Aktual Karyawan (menit / hari)</label>
+        <div id="workerRows" class="worker-rows"></div>
+        <div class="row-actions">
+          <button id="btnAddWorker" class="btn btn-ghost" type="button">+ Tambah Karyawan</button>
+          <span id="wkePill" class="hint-pill">WKE: 379,2 menit/hari</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Output -->
+    <section class="output-column">
+      <div class="kpi-grid">
+        <div class="kpi-card accent-teal">
+          <span class="kpi-label">Hari Kerja Efektif (HKE)</span>
+          <strong class="kpi-value" id="outHke">292 hari</strong>
+          <span class="kpi-sub" id="outAnnualWke">Total Kerja Efektif: 1.845,4 jam/thn</span>
+        </div>
+        <div class="kpi-card accent-blue">
+          <span class="kpi-label">Rata-rata Indeks FTE</span>
+          <strong class="kpi-value" id="outAvgFte">1,16</strong>
+          <span class="kpi-sub" id="outCategory">Kategori BKN: Normal (1,00–1,28)</span>
+        </div>
+        <div class="kpi-card accent-amber">
+          <span class="kpi-label">Total FTE Divisi</span>
+          <strong class="kpi-value" id="outTotalFte">3,48</strong>
+          <span class="kpi-sub" id="outActualCount">Karyawan Aktual: 3 orang</span>
+        </div>
+        <div class="kpi-card accent-navy">
+          <span class="kpi-label">Rekomendasi SDM Optimal</span>
+          <strong class="kpi-value" id="outOptimalCount">3 orang</strong>
+          <span class="kpi-sub" id="outDiffCount">Selisih: 0 orang (Sudah Optimal)</span>
+        </div>
+      </div>
+
+      <div id="fteAlert" class="alert-banner alert-ok">
+        <strong>Evaluasi SDM:</strong> Memuat analisis beban kerja...
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Indeks FTE per Karyawan vs Ambang Batas BKN (2010)</h3>
+          <p>Garis batas: Underload (&lt; 1,00), Normal (1,00 – 1,28), Overload (&gt; 1,28).</p>
+        </div>
+        <div class="chart-wrap">
+          <svg id="fteChart" viewBox="0 0 680 230" width="100%" aria-label="Grafik Indeks FTE Karyawan"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Rincian Langkah Perhitungan FTE</h3>
+        </div>
+        <div id="calcSteps" class="steps-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="container card journal-footer">
+    <h3>Identitas &amp; Sumber Jurnal Rujukan</h3>
+    <p>
+      <strong>Judul:</strong> Analisis Beban Kerja Dengan Metode Full Time Equivalent untuk Kebutuhan Tenaga Kerja (Studi Kasus Pada Staff Produksi Di PT. Kampung Coklat)
+    </p>
+    <p>
+      <strong>Penulis:</strong> Dewi Indah Sekartadji &amp; Tri Kurniastuti (Universitas Islam Balitar) &nbsp;|&nbsp;
+      <strong>Jurnal:</strong> <em>Grafting</em>, Vol. 14, No. 2, Nov 2024, Hal. 69–79 &nbsp;|&nbsp;
+      <strong>ISSN:</strong> 2088-2440 / 2963-014X
+    </p>
+    <p>
+      <strong>Tautan PDF Resmi:</strong>
+      <a href="https://ejournal.unisbablitar.ac.id/index.php/grafting/article/download/3678/2011" target="_blank" rel="noopener">
+        https://ejournal.unisbablitar.ac.id/index.php/grafting/article/download/3678/2011
+      </a>
+    </p>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
